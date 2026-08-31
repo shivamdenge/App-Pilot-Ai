@@ -4,6 +4,7 @@ import com.shivamdenge.apppilot_ai.dto.member.InviteMemberRequestDTO;
 import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTo;
 import com.shivamdenge.apppilot_ai.dto.member.UpdateMemberRoleRequestDTO;
 import com.shivamdenge.apppilot_ai.service.ProjectMemberService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class ProjectMemberController {
     @PostMapping
     public ResponseEntity<MemberResponseDTo> inviteMember(
             @PathVariable Long projectId,
-            @RequestBody InviteMemberRequestDTO request
+            @RequestBody @Valid InviteMemberRequestDTO request
     ) {
         Long userId = 1L;
         return ResponseEntity.status(HttpStatus.CREATED).body(
@@ -39,7 +40,7 @@ public class ProjectMemberController {
     public ResponseEntity<MemberResponseDTo> updateMemberRole(
             @PathVariable Long projectId,
             @PathVariable Long memberId,
-            @RequestBody UpdateMemberRoleRequestDTO request
+            @RequestBody  UpdateMemberRoleRequestDTO request
     ) {
         Long userId = 1L;
         return ResponseEntity.ok(projectMemberService.updateMemberRole(projectId, memberId, request, userId));

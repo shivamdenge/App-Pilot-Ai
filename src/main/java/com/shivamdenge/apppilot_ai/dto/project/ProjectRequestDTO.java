@@ -1,6 +1,8 @@
 package com.shivamdenge.apppilot_ai.dto.project;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record ProjectRequestDTO(
-        String name
+        @NotBlank String name
 ) {
 }

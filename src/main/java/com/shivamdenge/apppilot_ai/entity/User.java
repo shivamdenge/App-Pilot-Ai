@@ -21,13 +21,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
-    String email;
-    String passwordHash;
-
-    @Column(nullable = false)
+    String username;
+    String password;
     String name;
-
-    String avatarUrl;
 
     @CreationTimestamp
     Instant createdAt;
