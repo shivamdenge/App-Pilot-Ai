@@ -12,5 +12,4 @@ public class AppPilotAiApplication {
         SpringApplication.run(AppPilotAiApplication.class, args);
         System.out.println(Instant.now());
     }
-
 }

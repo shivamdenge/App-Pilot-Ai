@@ -6,5 +6,5 @@ import jakarta.validation.constraints.NotBlank;
 
 public record InviteMemberRequestDTO(
         @Email @NotBlank String username,
-        @NotBlank ProjectRole role) {
+         ProjectRole role) {
 }

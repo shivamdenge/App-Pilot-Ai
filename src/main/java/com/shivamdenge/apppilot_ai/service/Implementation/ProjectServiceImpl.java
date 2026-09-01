@@ -13,6 +13,7 @@ import com.shivamdenge.apppilot_ai.mapper.ProjectMapper;
 import com.shivamdenge.apppilot_ai.repository.ProjectMemberRepository;
 import com.shivamdenge.apppilot_ai.repository.ProjectRepository;
 import com.shivamdenge.apppilot_ai.repository.UserRepository;
+import com.shivamdenge.apppilot_ai.security.AuthUtil;
 import com.shivamdenge.apppilot_ai.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,11 +31,19 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectMemberRepository projectMemberRepository;
     private final UserRepository userRepository;
     private final ProjectMapper projectMapper;
+    private final AuthUtil authUtil;
 
     @Override
-    public ProjectResponseDTO createProject(ProjectRequestDTO request, Long userId) {
+    public ProjectResponseDTO createProject(ProjectRequestDTO request) {
 
-        User owner = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("Users", userId.toString()));
+        Long userId = authUtil.getCurrentUserId();
+
+//        User owner = userRepository.findById(userId)
+//                .orElseThrow(() ->
+//                        new ResourceNotFoundException("Users", userId.toString()));
+
+        User owner = userRepository.getReferenceById(userId); //This will not make db call
+
         Project project = Project.builder().name(request.name()).isPublic(false).build();
         project = projectRepository.save(project);
 
@@ -47,20 +56,23 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<ProjectSummaryResponseDTO> getUserProjects(Long userId) {
+    public List<ProjectSummaryResponseDTO> getUserProjects() {
+        Long userId = authUtil.getCurrentUserId();
         var project = projectRepository.findAllAccessibleByUser(userId);
         return projectMapper.toListOfProjectSummaryResponseDTO(project);
     }
 
     @Override
-    public ProjectResponseDTO getUserProjectById(Long id, Long userId) {
+    public ProjectResponseDTO getUserProjectById(Long id) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(id, userId);
         return projectMapper.toProjectResponseDTO(project);
     }
 
 
     @Override
-    public ProjectResponseDTO updateProject(Long id, ProjectRequestDTO request, Long userId) {
+    public ProjectResponseDTO updateProject(Long id, ProjectRequestDTO request) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(id, userId);
 
 
@@ -70,7 +82,8 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void softDelete(Long id, Long userId) {
+    public void softDelete(Long id) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(id, userId);
 
         project.setDeletedAt(Instant.now());
@@ -78,7 +91,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     /// INTERNAL METHOD
-    public Project getAccessibleProjectById(Long projectId, Long userId) {
+    public Project getAccessibleProjectById(Long projectId,Long userId) {
         return projectRepository.findAccessibleProjectById(userId, projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project", projectId.toString()));
     }

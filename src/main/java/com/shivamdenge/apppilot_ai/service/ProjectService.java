@@ -8,13 +8,13 @@ import java.util.List;
 
 public interface ProjectService {
 
-    List<ProjectSummaryResponseDTO> getUserProjects(Long userId);
+    List<ProjectSummaryResponseDTO> getUserProjects();
 
-    ProjectResponseDTO getUserProjectById(Long id, Long userId);
+    ProjectResponseDTO getUserProjectById(Long id);
 
-    ProjectResponseDTO createProject(ProjectRequestDTO request, Long userId);
+    ProjectResponseDTO createProject(ProjectRequestDTO request);
 
-    ProjectResponseDTO updateProject(Long id, ProjectRequestDTO request, Long userId);
+    ProjectResponseDTO updateProject(Long id, ProjectRequestDTO request);
 
-    void softDelete(Long id, Long userId);
+    void softDelete(Long id);
 }

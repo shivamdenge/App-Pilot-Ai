@@ -7,8 +7,12 @@ import com.shivamdenge.apppilot_ai.entity.User;
 import com.shivamdenge.apppilot_ai.error.BadRequestException;
 import com.shivamdenge.apppilot_ai.mapper.UserMapper;
 import com.shivamdenge.apppilot_ai.repository.UserRepository;
+import com.shivamdenge.apppilot_ai.security.AuthUtil;
 import com.shivamdenge.apppilot_ai.service.AuthService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +23,8 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final AuthUtil authUtil;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public AuthResponseDTO signup(SignupRequestDTO requestDTO) {
@@ -31,11 +37,19 @@ public class AuthServiceImpl implements AuthService {
         user.setPassword(passwordEncoder.encode(requestDTO.password()));
         user = userRepository.save(user);
 
-        return new AuthResponseDTO("dummy", userMapper.toUserProfileResponse(user));
+        String token = authUtil.generateAccessToken(user);
+        return new AuthResponseDTO(token, userMapper.toUserProfileResponse(user));
     }
 
     @Override
     public AuthResponseDTO login(LoginRequestDTO requestDTO) {
-        return null;
+
+        Authentication authentication = authenticationManager
+                .authenticate
+                        (new UsernamePasswordAuthenticationToken(requestDTO.username(),requestDTO.password()));
+
+        User user = (User) authentication.getPrincipal();
+        String token = authUtil.generateAccessToken(user);
+        return new AuthResponseDTO(token, userMapper.toUserProfileResponse(user));
     }
 }
