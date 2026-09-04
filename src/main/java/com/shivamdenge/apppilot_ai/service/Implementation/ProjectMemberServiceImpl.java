@@ -1,7 +1,7 @@
 package com.shivamdenge.apppilot_ai.service.Implementation;
 
 import com.shivamdenge.apppilot_ai.dto.member.InviteMemberRequestDTO;
-import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTo;
+import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTO;
 import com.shivamdenge.apppilot_ai.dto.member.UpdateMemberRoleRequestDTO;
 import com.shivamdenge.apppilot_ai.entity.Project;
 import com.shivamdenge.apppilot_ai.entity.ProjectMember;
@@ -11,8 +11,10 @@ import com.shivamdenge.apppilot_ai.mapper.ProjectMemberMapper;
 import com.shivamdenge.apppilot_ai.repository.ProjectMemberRepository;
 import com.shivamdenge.apppilot_ai.repository.ProjectRepository;
 import com.shivamdenge.apppilot_ai.repository.UserRepository;
+import com.shivamdenge.apppilot_ai.security.AuthUtil;
 import com.shivamdenge.apppilot_ai.service.ProjectMemberService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,20 +30,21 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     private final ProjectMemberRepository projectMemberRepository;
     private final ProjectMemberMapper projectMemberMapper;
     private final UserRepository userRepository;
+    private final AuthUtil authUtil;
 
     @Override
-    public List<MemberResponseDTo> getProjectMembers(Long projectId, Long userId) {
-
+    @PreAuthorize("@security.canViewMembers(#projectId)")
+    public List<MemberResponseDTO> getProjectMembers(Long projectId) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(projectId, userId);
         return projectMemberRepository.findByIdProjectId(projectId).stream().map(projectMemberMapper::toProjectMemberResponseFromMember).toList();
     }
 
     @Override
-    public MemberResponseDTo inviteMember(Long projectId, InviteMemberRequestDTO request, Long userId) {
-
-
+    @PreAuthorize("@security.canManageMembers(#projectId)")
+    public MemberResponseDTO inviteMember(Long projectId, InviteMemberRequestDTO request) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(projectId, userId);
-
         User invitee = userRepository.findByUsername(request.username()).orElseThrow();
 
         if (invitee.getId().equals(userId)) {
@@ -61,10 +64,10 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     }
 
     @Override
-    public MemberResponseDTo updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequestDTO request, Long userId) {
+    @PreAuthorize("@security.canManageMembers(#projectId)")
+    public MemberResponseDTO updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequestDTO request) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(projectId, userId);
-
-
         ProjectMemberId projectMemberId = new ProjectMemberId(projectId, memberId);
         ProjectMember projectMember = projectMemberRepository.findById(projectMemberId).orElseThrow();
         projectMember.setProjectRole(request.role());
@@ -74,15 +77,14 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     }
 
     @Override
-    public void removeProjectMember(Long projectId, Long memberId, Long userId) {
-
+    @PreAuthorize("@security.canManageMembers(#projectId)")
+    public void removeProjectMember(Long projectId, Long memberId) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(projectId, userId);
-
         ProjectMemberId projectMemberId = new ProjectMemberId(projectId, memberId);
         if (!projectMemberRepository.existsById(projectMemberId)) {
             throw new RuntimeException("Member not found in project");
         }
-
         projectMemberRepository.deleteById(projectMemberId);
     }
 

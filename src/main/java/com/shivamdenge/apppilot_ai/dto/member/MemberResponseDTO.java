@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.time.Instant;
 
-public record MemberResponseDTo(Long userId,
+public record MemberResponseDTO(Long userId,
                                 @Email @NotBlank String username,
                                 @NotBlank String name,
                                 @NotBlank ProjectRole projectRole,

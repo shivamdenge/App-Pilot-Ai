@@ -1,6 +1,6 @@
 package com.shivamdenge.apppilot_ai.mapper;
 
-import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTo;
+import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTO;
 import com.shivamdenge.apppilot_ai.entity.ProjectMember;
 import com.shivamdenge.apppilot_ai.entity.User;
 import org.mapstruct.Mapper;
@@ -11,12 +11,12 @@ public interface ProjectMemberMapper {
 
     @Mapping(target = "userId", source = "id")
     @Mapping(target = "projectRole", constant = "OWNER")
-    MemberResponseDTo toProjectMemberResponseFromOwner(User owner);
+    MemberResponseDTO toProjectMemberResponseFromOwner(User owner);
 
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "username", source = "user.username")
     @Mapping(target = "name", source = "user.name")
-    MemberResponseDTo toProjectMemberResponseFromMember(ProjectMember projectMember);
+    MemberResponseDTO toProjectMemberResponseFromMember(ProjectMember projectMember);
 
 }

@@ -1,9 +1,11 @@
 package com.shivamdenge.apppilot_ai.repository;
 
-import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTo;
 import com.shivamdenge.apppilot_ai.entity.ProjectMember;
 import com.shivamdenge.apppilot_ai.entity.ProjectMemberId;
+import com.shivamdenge.apppilot_ai.enums.ProjectRole;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -19,4 +21,11 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember,Lon
     Optional<ProjectMember> findById(ProjectMemberId projectMemberId);
 
     void deleteById(ProjectMemberId projectMemberId);
+
+    @Query("""
+        SELECT pm.projectRole FROM ProjectMember pm
+        WHERE pm.id.projectId= :projectId
+        AND pm.id.userId= :userId
+        """)
+    Optional<ProjectRole> findRoleByProjectIdAndUserId(@Param("projectId") Long projectId,@Param("userId") Long userId);
 }

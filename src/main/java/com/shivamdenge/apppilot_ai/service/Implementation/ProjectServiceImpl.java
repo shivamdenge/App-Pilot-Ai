@@ -16,6 +16,7 @@ import com.shivamdenge.apppilot_ai.repository.UserRepository;
 import com.shivamdenge.apppilot_ai.security.AuthUtil;
 import com.shivamdenge.apppilot_ai.service.ProjectService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,17 +64,19 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectResponseDTO getUserProjectById(Long id) {
+    @PreAuthorize("@security.canViewProject(#projectId)")
+    public ProjectResponseDTO getUserProjectById(Long projectId) {
         Long userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(id, userId);
+        Project project = getAccessibleProjectById(projectId, userId);
         return projectMapper.toProjectResponseDTO(project);
     }
 
 
     @Override
-    public ProjectResponseDTO updateProject(Long id, ProjectRequestDTO request) {
+    @PreAuthorize("@security.canEditProject(#projectId)")
+    public ProjectResponseDTO updateProject(Long projectId, ProjectRequestDTO request) {
         Long userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(id, userId);
+        Project project = getAccessibleProjectById(projectId, userId);
 
 
         project.setName(request.name());
@@ -82,16 +85,17 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void softDelete(Long id) {
+    @PreAuthorize("@security.canDeleteProject(#projectId)")
+    public void softDelete(Long projectId) {
         Long userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(id, userId);
+        Project project = getAccessibleProjectById(projectId, userId);
 
         project.setDeletedAt(Instant.now());
         projectRepository.save(project);
     }
 
     /// INTERNAL METHOD
-    public Project getAccessibleProjectById(Long projectId,Long userId) {
+    public Project getAccessibleProjectById(Long projectId, Long userId) {
         return projectRepository.findAccessibleProjectById(userId, projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project", projectId.toString()));
     }

@@ -1,18 +1,18 @@
 package com.shivamdenge.apppilot_ai.service;
 
 import com.shivamdenge.apppilot_ai.dto.member.InviteMemberRequestDTO;
-import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTo;
+import com.shivamdenge.apppilot_ai.dto.member.MemberResponseDTO;
 import com.shivamdenge.apppilot_ai.dto.member.UpdateMemberRoleRequestDTO;
 
 import java.util.List;
 
 public interface ProjectMemberService {
 
-    List<MemberResponseDTo> getProjectMembers(Long projectId, Long userId);
+    List<MemberResponseDTO> getProjectMembers(Long projectId);
 
-    MemberResponseDTo inviteMember(Long projectId, InviteMemberRequestDTO request, Long userId);
+    MemberResponseDTO inviteMember(Long projectId, InviteMemberRequestDTO request);
 
-    MemberResponseDTo updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequestDTO request, Long userId);
+    MemberResponseDTO updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequestDTO request);
 
-    void removeProjectMember(Long projectId, Long memberId, Long userId);
+    void removeProjectMember(Long projectId, Long memberId);
 }
