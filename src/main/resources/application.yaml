@@ -19,3 +19,11 @@ spring:
 
 jwt:
   secret-key: bbdfjjfbdjfbdbfbfkjfbojodjfbddffb
+
+stripe:
+  api:
+    secret: sk_test_51UCAMJE7EWwGK0ZJi0V1aNdU1V0pI3BrMCvX7NoEvewCZ2qDlWSwnsdTqRlQL4d1aDcSiHufns8k8YGv2FZDJTwd00tnBFaxJA
+  webhook:
+    secret:  whsec_b5cf1db5443488eff1601d0e45c5ae880bd0ec80801eb9c199a974e32b688e5e
+
+client.url: http://localhost:8080

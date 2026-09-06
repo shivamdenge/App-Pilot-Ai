@@ -8,7 +8,5 @@ import com.shivamdenge.apppilot_ai.dto.subscription.SubscriptionResponseDTO;
 public interface SubscriptionService {
     SubscriptionResponseDTO getCurrentSubscription(Long userId);
 
-    CheckoutResponseDTO createCheckoutSessionUrl(CheckoutRequestDTO request, Long userId);
 
-    PortalResponseDTO openCustomerPortal(Long userId);
 }

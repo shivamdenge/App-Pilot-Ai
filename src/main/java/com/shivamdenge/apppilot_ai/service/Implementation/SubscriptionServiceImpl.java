@@ -13,14 +13,4 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     public SubscriptionResponseDTO getCurrentSubscription(Long userId) {
         return null;
     }
-
-    @Override
-    public CheckoutResponseDTO createCheckoutSessionUrl(CheckoutRequestDTO request, Long userId) {
-        return null;
-    }
-
-    @Override
-    public PortalResponseDTO openCustomerPortal(Long userId) {
-        return null;
-    }
 }
