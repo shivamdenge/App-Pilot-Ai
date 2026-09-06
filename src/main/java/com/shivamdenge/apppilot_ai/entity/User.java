@@ -38,7 +38,7 @@ public class User implements UserDetails {
     @UpdateTimestamp
     Instant updatedAt;
 
-    Instant deletedAt;
+    Instant deletedAt; ///soft delete
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
