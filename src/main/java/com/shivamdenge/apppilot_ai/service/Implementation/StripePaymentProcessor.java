@@ -6,6 +6,7 @@ import com.shivamdenge.apppilot_ai.dto.subscription.PortalResponseDTO;
 import com.shivamdenge.apppilot_ai.entity.Plan;
 import com.shivamdenge.apppilot_ai.entity.User;
 import com.shivamdenge.apppilot_ai.enums.SubscriptionStatus;
+import com.shivamdenge.apppilot_ai.error.BadRequestException;
 import com.shivamdenge.apppilot_ai.error.ResourceNotFoundException;
 import com.shivamdenge.apppilot_ai.repository.PlanRepository;
 import com.shivamdenge.apppilot_ai.repository.UserRepository;
@@ -19,6 +20,7 @@ import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -33,6 +35,9 @@ public class StripePaymentProcessor implements PaymentProcessor {
     private final UserRepository userRepository;
     private final SubscriptionService subscriptionService;
     private final AuthUtil authUtil;
+
+    @Value("${client.url}")
+    private String frontendUrl;
 
 
     @Override
@@ -76,7 +81,26 @@ public class StripePaymentProcessor implements PaymentProcessor {
 
     @Override
     public PortalResponseDTO openCustomerPortal() {
-        return null;
+        Long userId = authUtil.getCurrentUserId();
+        User user = getUser(userId);
+        String stripeCustomerId = user.getStripeCustomerId();
+
+        if(stripeCustomerId == null || stripeCustomerId.isEmpty()) {
+            throw new BadRequestException("User does not have a Stripe Customer Id, UserId:"+userId);
+        }
+
+        try {
+            var portalSession = com.stripe.model.billingportal.Session.create(
+                    com.stripe.param.billingportal.SessionCreateParams.builder()
+                            .setCustomer(stripeCustomerId)
+                            .setReturnUrl(frontendUrl)
+                            .build()
+            );
+
+            return new PortalResponseDTO(portalSession.getUrl());
+        } catch (StripeException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
